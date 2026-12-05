@@ -527,7 +527,22 @@ def main():
     app.add_handler(CallbackQueryHandler(quality_callback, pattern=r"^q:"))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, receive_url))
     log.info("Starting long polling...")
-    app.run_polling(drop_pending_updates=True)
+
+    # Python 3.14 no longer implicitly creates a current event loop.
+    # Explicitly create and install one before PTB 21.x calls get_event_loop().
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    try:
+        app.run_polling(
+            drop_pending_updates=True,
+            close_loop=False,
+        )
+    finally:
+        try:
+            if not loop.is_closed():
+                loop.close()
+        finally:
+            asyncio.set_event_loop(None)
 
 if __name__ == "__main__":
     main()
