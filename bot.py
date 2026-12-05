@@ -5,7 +5,7 @@ from pyrogram.types import Message
 # আপনার দেওয়া ক্রেডেনশিয়ালস
 API_ID = 38135836
 API_HASH = "74e3f8616bf58834e57f5f671bc7b263"
-BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"  # এখানে আপনার বটের টোকেন দিন
+BOT_TOKEN = "8852814121:AAHWGLiIhvB59U-Lp0DArUxMKZdt9oN5_wc"  # এখানে আপনার বটের টোকেন দিন
 
 app = Client(
     "video_downloader_bot",
