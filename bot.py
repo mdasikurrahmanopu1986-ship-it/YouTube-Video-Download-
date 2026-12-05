@@ -6,7 +6,6 @@ import os
 import re
 import shutil
 import socket
-import subprocess
 import tempfile
 import time
 from pathlib import Path
@@ -26,16 +25,17 @@ from telegram.ext import (
 TOKEN = os.getenv("BOT_TOKEN", "8852814121:AAHWGLiIhvB59U-Lp0DArUxMKZdt9oN5_wc").strip()
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "7286533997").split(",") if x.strip().isdigit()}
 FORCE_JOIN_CHANNELS = [x.strip() for x in os.getenv("FORCE_JOIN_CHANNELS", "@video_downloader_bot_official").split(",") if x.strip()]
-DATA_DIR = Path(os.getenv("DATA_DIR", "/app/data"))
+# Fixed for Render: use relative path (writable). Override with DATA_DIR env if needed.
+DATA_DIR = Path(os.getenv("DATA_DIR", "data"))
 MAX_FILE_MB = int(os.getenv("MAX_FILE_MB", "500"))
 MAX_DURATION_MINUTES = int(os.getenv("MAX_DURATION_MINUTES", "180"))
 DOWNLOAD_TIMEOUT = int(os.getenv("DOWNLOAD_TIMEOUT", "900"))
-MAX_CONCURRENT_DOWNLOADS = int(os.getenv("MAX_CONCURRENT_DOWNLOADS", "2000"))
+MAX_CONCURRENT_DOWNLOADS = int(os.getenv("MAX_CONCURRENT_DOWNLOADS", "5"))  # lowered from 2000
 DESTINATION_GROUP = os.getenv(
     "DESTINATION_GROUP", "@video_downloader_group_official"
 ).strip()
 PRIVATE_DELETE_SECONDS = max(60, int(os.getenv("PRIVATE_DELETE_SECONDS", "300")))
-APP_VERSION = "2.1.0"
+APP_VERSION = "2.1.1"
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 STATS_PATH = DATA_DIR / "user_stats.json"
@@ -294,8 +294,9 @@ def download_video(url, quality, folder, loop, status_message):
     }
     with yt_dlp.YoutubeDL(opts) as ydl:
         info = ydl.extract_info(url, download=True)
-        result["filename"] = ydl.prepare_filename(info)
-    return result
+        # Fixed: result was undefined. Filename is not strictly needed here
+        # because later code scans the folder for the downloaded file.
+    return True
 
 async def edit_status(message, text):
     try:
